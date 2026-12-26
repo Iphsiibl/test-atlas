@@ -38,7 +38,85 @@ with sync_playwright() as p:
     find=page.locator
     click=lambda q:find(q).first.click()
     page.goto(origin,timeout=30000,wait_until='networkidle')
-    expect(find('.card')).to_have_count(18)
+    expect(find('html')).to_have_attribute('data-theme','light')
+    expect(find('#project')).to_be_visible()
+    expect(find('.sample')).to_have_count(3)
+    assert not find('#catalog').is_visible()
+    requests=[]
+    # Edge can re-request the same favicon after a change of URL fragment.
+    def check_request(req):
+        if req.method!='GET' or req.url!=origin+'brand.svg' or req.post_data:
+            requests.append(req.url)
+    page.on('request',check_request)
+    click('#generate')
+    expect(find('#input-help')).to_contain_text('描述')
+    field=find('#project')
+    personal='本地回归示例-X9'
+    field.fill('我用 Next.js 开发了一个商城，支持微信支付、购物车和优惠券，准备上线。'+personal+' <test>')
+    field.press('End')
+    field.press('/')
+    assert field.input_value().endswith('/')
+    field.press('Control+Enter')
+    expect(find('#suggestions')).to_be_visible()
+    for key in ('idempotency','webhook','boundary','concurrency','e2e','smoke','deploy'):
+        expect(find('[data-test="'+key+'"]')).to_be_checked()
+    assert find('[data-test]').count()==int(find('#total').text_content())
+    click('[data-pick="all"]')
+    assert find('[data-test]:checked').count()==find('[data-test]').count()
+    click('[data-pick="first"]')
+    assert not find('.tier-1 [data-test]:checked').count()
+    click('[data-group="1"]')
+    assert find('.tier-1 [data-test]:checked').count()>0
+    click('[data-pick="none"]')
+    expect(find('#copy-plan')).to_be_disabled()
+    click('[data-test="idempotency"]')
+    click('.test-row a[href="#recommend/idempotency"]')
+    expect(find('#dialog-title')).to_have_text('幂等性测试')
+    page.keyboard.press('Escape')
+    expect(find('#details')).not_to_be_visible()
+    expect(find('[data-test="idempotency"]')).to_be_checked()
+    click('.copy-aside [data-extras]')
+    find('#extra-query').fill('模型漂移')
+    click('[data-add="drift"]')
+    expect(find('#picked')).to_have_text('2')
+    click('#preview-plan')
+    preview=find('#prompt-panel pre').text_content()
+    assert all(text in preview for text in (personal,'<test>','幂等性测试','模型漂移测试','Next.js'))
+    assert '并发测试' not in preview and '端到端测试' not in preview
+    assert find('#prompt-panel test').count()==0
+    click('#copy-preview')
+    assert page.evaluate('window.lastCopy')==preview
+    click('#copy-plan')
+    assert page.evaluate('window.lastCopy')==preview
+    assert not requests,requests
+    assert personal not in page.url
+    assert personal not in page.evaluate('JSON.stringify([localStorage,sessionStorage])')
+    click('[data-edit]')
+    field.fill('我做了一个不含登录和支付的博客')
+    expect(find('#suggestions')).not_to_be_visible()
+    click('#generate')
+    expect(find('[data-test="link"]')).to_be_checked()
+    expect(find('[data-test="auth"]')).to_have_count(0)
+    click('#erase')
+    field.fill('测试密钥 '+'sk'+'-'+'x'*24)
+    assert 'x'*24 not in field.input_value()
+    click('#erase')
+    click('[data-sample="2"]')
+    expect(find('[data-test="retrieval"]')).to_be_checked()
+    for width in (320,360,390,540,741,768,960,1280):
+        page.set_viewport_size({'width':width,'height':800})
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+    page.set_viewport_size({'width':375,'height':740})
+    click('.mobile-extra')
+    find('#extra-query').fill('对账')
+    click('[data-add="reconcile"]')
+    click('#copy-plan')
+    assert '数据对账测试' in page.evaluate('window.lastCopy')
+    assert not errors,errors
+    assert not requests,requests
+    print('OK recommendation, selection, manual additions, prompt preview, privacy and mobile copy')
+    click('nav [data-page="library"]')
+    expect(find('.card')).to_have_count(8)
     expect(find('#results-title span')).to_have_text('200')
     expect(find('.card h3').first).to_have_text('单元测试')
     assert page.evaluate('Array.from(document.images).every(i=>i.naturalWidth>0)')
@@ -77,18 +155,20 @@ with sync_playwright() as p:
     click('.card h3 a')
     expect(find('#details')).to_be_visible()
     find('#scope').fill('我的计价器 <test>')
-    click('summary')
+    click('#details summary')
     expect(find('#preview')).to_contain_text('我的计价器 <test>')
     assert find('#preview test').count()==0
     click('[data-copy]')
     assert '我的计价器 <test>' in page.evaluate('window.lastCopy')
     click('[data-link]')
     assert page.evaluate('window.lastCopy')==origin+'#library/unit'
-    click('dialog [data-save]')
+    click('#details [data-save]')
     page.keyboard.press('Escape')
-    expect(find('dialog')).not_to_be_visible()
+    expect(find('#details')).not_to_be_visible()
     click('#theme')
     page.reload(wait_until='networkidle')
+    expect(find('html')).to_have_attribute('data-theme','dark')
+    click('#theme')
     expect(find('html')).to_have_attribute('data-theme','light')
     click('nav [data-page="favorites"]')
     expect(find('.card')).to_have_count(1)

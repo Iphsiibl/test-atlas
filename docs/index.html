@@ -1,22 +1,25 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="TestAtlas 测试图鉴，面向软件开发与 Vibe Coding 的中文测试方法库。按场景查找测试，查看操作示例和通过条件，复制 AI 提示词。">
-  <title>TestAtlas · 测试方法图鉴</title>
+  <meta name="description" content="描述你的项目或刚改的功能，TestAtlas 从 200 条测试方法和实践中推荐优先检查项。自由勾选，一键复制 AI 测试提示词。">
+  <title>智能测试推荐 · TestAtlas</title>
   <link rel="icon" type="image/svg+xml" href="./brand.svg">
   <link rel="preload" href="./inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
-  <script>try{if(localStorage.getItem('atlas:theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+  <link rel="stylesheet" href="./planner.css">
+  <script src="./theme.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
-<body>
-  <a class="skip" href="#catalog">跳到方法列表</a>
+<body data-page="recommend">
+  <a class="skip" href="#catalog">跳到主要内容</a>
   <header>
     <div class="wrap header-inner">
-      <a class="brand" href="#library" aria-label="TestAtlas 首页"><img src="./brand.svg" alt="" width="35" height="35">TestAtlas</a>
+      <a class="brand" href="#recommend" aria-label="TestAtlas 首页"><img src="./brand.svg" alt="" width="35" height="35">TestAtlas</a>
       <nav aria-label="主导航">
+        <a href="#recommend" data-page="recommend"><i data-icon="sparkles"></i>智能推荐</a>
         <a href="#library" data-page="library"><i data-icon="book-open"></i>方法库</a>
         <a href="#guides" data-page="guides"><i data-icon="compass"></i>场景指南</a>
         <a href="#favorites" data-page="favorites"><i data-icon="bookmark"></i>我的收藏<span id="saved-count"></span></a>
@@ -37,8 +40,19 @@
         <img src="./stack.svg" class="art" alt="" width="680" height="360" fetchpriority="high">
         <div class="hero-copy">
           <div class="eyebrow">VIBE CODING TOOLKIT</div>
-          <h1 id="title">测试方法<span>图鉴</span></h1>
+          <h1 id="title">智能测试<span>推荐</span></h1>
           <p id="intro"></p>
+          <div id="composer">
+            <div class="project-field">
+              <textarea id="project" aria-label="项目或功能描述" maxlength="2000" rows="4" spellcheck="false" autocomplete="off" placeholder="例如：我用 Next.js 做了一个商城，刚加了购物车、优惠券和微信支付，准备上线。"></textarea>
+              <div class="project-controls">
+                <span class="local-note" title="规则匹配在当前浏览器中完成，项目描述不会上传或保存"><i data-icon="shield-check"></i>仅在本地分析</span>
+                <button id="erase" hidden>清空</button>
+                <button id="generate" class="primary"><i data-icon="sparkles"></i>推荐测试方案</button>
+              </div>
+            </div>
+            <div id="input-help" role="status"></div>
+          </div>
           <div id="finder">
             <label class="search"><i data-icon="search"></i><input type="search" id="query" aria-label="搜索测试方法、场景或关键词" placeholder="搜索测试方法、场景或关键词…" autocomplete="off" maxlength="90" enterkeyhint="search"><kbd>/</kbd><button id="clear" type="button" class="icon-button" aria-label="清空搜索" hidden><i data-icon="x"></i></button></label>
             <div class="hot"><span>热门搜索</span><button>单元测试</button><button>E2E</button><button>接口测试</button><button>性能测试</button><button>AI 测试</button></div>
@@ -47,6 +61,11 @@
         </div>
       </div>
     </section>
+    <section id="planner" class="wrap" aria-label="智能测试推荐">
+      <div id="samples"></div>
+      <div id="suggestions" hidden></div>
+    </section>
+    <noscript>请开启 JavaScript 来使用本地推荐、搜索和收藏功能。</noscript>
     <div class="wrap layout" id="catalog" tabindex="-1">
       <aside aria-label="方法分类">
         <h2>方法分类</h2>
@@ -66,7 +85,6 @@
         <div id="results"></div>
         <div id="pager"></div>
       </section>
-      <noscript>请开启 JavaScript 来使用搜索、场景指南和收藏功能。</noscript>
     </div>
   </main>
   <footer><div class="wrap"><div><img src="./brand.svg" width="23" height="23" alt="">TestAtlas</div><button id="references">资料与说明</button><a href="https://github.com/Iphsiibl/test-atlas/issues" target="_blank" rel="noopener noreferrer">反馈建议<i data-icon="arrow-up-right"></i></a></div></footer>

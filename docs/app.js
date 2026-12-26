@@ -1,6 +1,8 @@
 import paths from './icons.js'
 import { categories, levels, methods, byId, methodPrompt, search } from './catalog.js'
 import { scenes, plan } from './scenes.js'
+import { initPlanner } from './planner.js'
+import { scrub } from './recommend.js'
 
 const $ = (s) => document.querySelector(s)
 const all = (s) => [...document.querySelectorAll(s)]
@@ -41,8 +43,8 @@ let copyText = '',
   toastTimer,
   returnFocus,
   activeScene
-const perPage = 18
 const intro = {
+  recommend: ['智能测试', '推荐', '描述你的项目或新功能，获取测试清单和可直接使用的 AI 提示词。'],
   library: [
     '测试方法',
     '图鉴',
@@ -79,6 +81,7 @@ function notify(msg) {
   }, 2300)
 }
 async function copy(value, success = '已复制 AI 提示词') {
+  value = scrub(value)
   try {
     await navigator.clipboard.writeText(value)
   } catch {
@@ -178,6 +181,8 @@ function buttons(q) {
   return available
 }
 function render() {
+  if (page === 'recommend') return
+  const perPage = page === 'library' ? 8 : 12
   const q = query.value.trim()
   const lib = page === 'library',
     guides = page === 'guides'
@@ -235,6 +240,7 @@ function setPage(next) {
   page = next
   reset()
   document.body.dataset.page = page
+  $('.skip').href = page === 'recommend' ? '#project' : '#catalog'
   all('[data-page]')
     .filter((el) => el.tagName === 'A')
     .forEach((a) => {
@@ -295,7 +301,7 @@ function refs() {
     ['OpenAI · 模型评测实践', 'https://developers.openai.com/api/docs/guides/evaluation-best-practices'],
   ]
   return `<h2 id="dialog-title">资料与说明</h2><p>TestAtlas 面向软件开发和 Vibe Coding，按主要用途收录测试层级、方法、检查项和工程实践。分类与难度用于导航，同一方法也可能适合多个场景。</p>
-  <p>示例阈值请按项目需求调整。提示词在本地生成，本站不会执行测试或发送给 AI。收藏与偏好仅存于当前浏览器。</p><h3>延伸阅读</h3>
+  <p>智能推荐在浏览器中按关键词和场景规则匹配，可能漏掉隐含需求，勾选前请核对项目范围。示例阈值请按项目需求调整。本站不会上传项目描述、执行测试或发送提示词给 AI。请勿填写密码或密钥。收藏与偏好仅存于当前浏览器。</p><h3>延伸阅读</h3>
   ${sources.map(([label, href]) => `<a class="source" href="${href}" target="_blank" rel="noopener noreferrer">${label}${icon('arrow-up-right', 16)}</a>`).join('')}
   <p>图标 <a href="./lucide-LICENSE.txt">Lucide</a> · 西文字体 <a href="./inter-LICENSE.txt">Inter</a></p>`
 }
@@ -322,7 +328,12 @@ function sceneDetails(s) {
   ${s.steps.map(({ method: m, task }, i) => `<a class="step" href="#guides/${s.id}/${m.id}"><span>0${i + 1}</span><div><strong>${m.title}</strong><p>${task}</p></div>${icon('chevron-right')}</a>`).join('')}`
 }
 function closeDialog() {
-  if (dialog.open) dialog.close()
+  if (dialog.open) {
+    dialog.close()
+    if (dialog.contains($('#toast'))) document.body.append($('#toast'))
+    dialog.replaceChildren()
+    copyText = ''
+  }
   root.classList.remove('locked')
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
 }
@@ -352,7 +363,7 @@ function showDialog(body, m, scene, back = false) {
 }
 function router() {
   let [next, id, sub] = location.hash.slice(1).split('/')
-  if (!Object.hasOwn(intro, next)) next = 'library'
+  if (!Object.hasOwn(intro, next)) next = 'recommend'
   if (next !== page) setPage(next)
   document.title = intro[next].slice(0, 2).join('') + ' · TestAtlas'
   activeScene = next === 'guides' && scenes.find((s) => s.id === id)
@@ -395,6 +406,11 @@ document.addEventListener('click', (e) => {
   if (!el) return
   const d = el.dataset
   const hash = el.getAttribute('href')
+  if (el.classList.contains('skip')) {
+    e.preventDefault()
+    $(hash).focus()
+    return
+  }
   if (hash?.startsWith('#') && hash !== '#catalog' && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
     e.preventDefault()
     if (el.classList.contains('back') && history.state?.atlasDepth > 1) {
@@ -458,7 +474,13 @@ document.addEventListener('keydown', (e) => {
     showOptions(false)
     filter.focus()
   }
-  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target !== query) {
+  if (
+    e.key === '/' &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !e.target.closest('input,textarea,[contenteditable]')
+  ) {
     e.preventDefault()
     if (page !== 'library') navigate('#library')
     query.focus()
@@ -482,4 +504,5 @@ window.addEventListener('storage', (e) => {
     if (dialog.open) router()
   }
 })
+initPlanner({ icon, copy, notify })
 router()

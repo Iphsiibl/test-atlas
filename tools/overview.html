@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>TestAtlas · 图解</title>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url('../docs/inter.woff2');
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: white;
+      color: #132637;
+      font:
+        20px Inter,
+        'Microsoft YaHei',
+        sans-serif;
+    }
+    section {
+      position: relative;
+      width: 1280px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      isolation: isolate;
+    }
+    section:before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(#6098be10 1px, transparent 1px),
+        linear-gradient(90deg, #6098be10 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    #banner {
+      color: #f5fbff;
+      height: 444px;
+      padding: 58px 64px;
+      background:
+        radial-gradient(ellipse 52% 100% at 84% 47%, #15416077, transparent),
+        linear-gradient(108deg, #080f1a, #0c1c31);
+    }
+    #banner:after {
+      content: '';
+      position: absolute;
+      width: 420px;
+      height: 1px;
+      top: 0;
+      left: 6%;
+      background: #60ffe3;
+      box-shadow: 0 0 22px #54ffd2;
+    }
+    .brand,
+    .stats,
+    .title,
+    .chips,
+    .branch,
+    .row,
+    .meta,
+    .tools {
+      display: flex;
+      align-items: center;
+    }
+    .brand {
+      gap: 14px;
+      font-weight: 760;
+      font-size: 34px;
+      letter-spacing: -1.4px;
+    }
+    .brand img {
+      width: 48px;
+    }
+    .brand small {
+      font: 600 16px Inter;
+      margin-left: 9px;
+      border-left: 1px solid #476278;
+      padding-left: 24px;
+      color: #9eb5ce;
+      letter-spacing: 2.3px;
+    }
+    .art {
+      position: absolute;
+      right: -44px;
+      top: 33px;
+      width: 685px;
+      z-index: -1;
+      mask-image: linear-gradient(to right, transparent, black 18%);
+    }
+    h1 {
+      font-size: 51px;
+      letter-spacing: -0.6px;
+      margin: 38px 0 18px;
+    }
+    h1 span,
+    .meta {
+      color: #4fedcf;
+    }
+    #banner p {
+      font-size: 23px;
+      color: #bacbdf;
+    }
+    .stats {
+      margin-top: 54px;
+      gap: 31px;
+      color: #a7bdd6;
+      font-size: 18px;
+    }
+    .stats > div {
+      display: flex;
+      align-items: baseline;
+      gap: 11px;
+    }
+    .stats > div + div {
+      border-left: 1px solid #2e475b;
+      padding-left: 29px;
+    }
+    .stats b {
+      font: 650 35px Inter;
+      color: #ebf6ff;
+    }
+    #routes,
+    #workshop {
+      padding: 48px 62px 52px;
+      background: radial-gradient(ellipse at 37% 0%, #e8fbf6, transparent 65%), #f2f7fc;
+      height: 580px;
+    }
+    .title {
+      gap: 15px;
+    }
+    .title span {
+      padding: 8px 12px;
+      border-radius: 9px;
+      font: 700 20px Inter;
+      letter-spacing: 1px;
+      background: #d0f4eb;
+      color: #007769;
+    }
+    .title h2 {
+      font-size: 32px;
+    }
+    .title small {
+      margin-left: auto;
+      font-size: 18px;
+      color: #627b91;
+    }
+    .speech,
+    .branch,
+    .choose,
+    .output {
+      background: white;
+      border: 1px solid #d1dee9;
+      box-shadow: 0 12px 28px #1937690a;
+      border-radius: 21px;
+    }
+    .speech {
+      position: absolute;
+      width: 442px;
+      top: 180px;
+      left: 62px;
+      padding: 32px;
+    }
+    .entry {
+      font-size: 19px;
+      color: #456478;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 600;
+    }
+    .speech p {
+      font-size: 26px;
+      line-height: 1.7;
+      margin: 18px 0 25px;
+    }
+    .chips {
+      gap: 11px;
+    }
+    .chips span {
+      background: #f1f5f9;
+      color: #395469;
+      font-size: 18px;
+      padding: 6px 12px;
+      border-radius: 7px;
+    }
+    .routes {
+      position: absolute;
+      left: 665px;
+      right: 62px;
+      top: 122px;
+      display: grid;
+      gap: 21px;
+    }
+    .branch {
+      height: 123px;
+      padding: 0 24px;
+      gap: 19px;
+    }
+    .branch h3 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .branch p {
+      font-size: 19px;
+      color: #46627b;
+    }
+    .branch i {
+      display: grid;
+      place-items: center;
+      width: 57px;
+      height: 57px;
+      border-radius: 15px;
+    }
+    .teal {
+      background: #daf7ef;
+      color: #00816c;
+    }
+    .blue {
+      background: #e7f0ff;
+      color: #2b63d1;
+    }
+    .violet {
+      background: #f0e9ff;
+      color: #7948cb;
+    }
+    .wires {
+      position: absolute;
+      left: 503px;
+      top: 175px;
+    }
+    svg {
+      display: block;
+      flex: none;
+    }
+    #workshop {
+      background: radial-gradient(ellipse at 70% 0%, #e9edff, transparent 55%), #f3f7fb;
+      height: 613px;
+    }
+    .choose,
+    .output {
+      position: absolute;
+      top: 126px;
+      bottom: 54px;
+    }
+    .choose {
+      left: 62px;
+      width: 406px;
+      padding: 28px;
+    }
+    .output {
+      left: 566px;
+      right: 62px;
+      background: linear-gradient(120deg, #101e30, #0b1524);
+      color: #eff4fd;
+      border: 1px solid #293d5b;
+      box-shadow: 0 15px 34px #153b6522;
+    }
+    .choose h3 {
+      font-size: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+    .choose h3 span {
+      font: 600 17px Inter;
+      color: #00816c;
+      background: #e3f8f4;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .row {
+      height: 62px;
+      border-top: 1px solid #dbe5eb;
+      gap: 14px;
+      font-weight: 550;
+    }
+    .row svg,
+    .unchecked {
+      border-radius: 6px;
+      background: #00846f;
+      color: white;
+      width: 24px;
+      height: 24px;
+      padding: 3px;
+    }
+    .row small {
+      color: #7b8d9e;
+      margin-left: auto;
+      font-size: 16px;
+    }
+    .row.dim {
+      color: #788da1;
+    }
+    .unchecked {
+      background: white;
+      border: 2px solid #c6d1dc;
+    }
+    .action {
+      margin-top: 20px;
+      height: 54px;
+      gap: 12px;
+      border-radius: 10px;
+      color: white;
+      background: #00846f;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .flow-arrow {
+      position: absolute;
+      left: 490px;
+      top: 312px;
+      background: #e0f3f0;
+      border-radius: 50%;
+      color: #077f6b;
+      padding: 12px;
+    }
+    .meta {
+      border-bottom: 1px solid #29394b;
+      padding: 0 26px;
+      height: 67px;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .meta span {
+      margin-right: auto;
+    }
+    .meta b {
+      width: 10px;
+      height: 10px;
+      background: #37516b;
+      border-radius: 50%;
+    }
+    .lines {
+      padding: 20px 30px 0;
+      font-size: 19px;
+      line-height: 1.62;
+      color: #cfdbec;
+    }
+    .lines div {
+      margin-bottom: 17px;
+    }
+    .lines strong {
+      color: #eff7ff;
+      font-size: 20px;
+      display: block;
+    }
+    .lines em {
+      color: #53e2c2;
+      font: 600 18px Inter;
+      margin-right: 10px;
+    }
+    .lines p {
+      color: #98afce;
+      border-top: 1px solid #2b415a;
+      padding-top: 13px;
+      font-size: 18px;
+    }
+  </style>
+  <body>
+    <section id="banner">
+      <div class="brand">
+        <img src="../docs/brand.svg" alt="" />TestAtlas<small>VIBE CODING TOOLKIT</small>
+      </div>
+      <h1>这次改动，<span>应该测什么？</span></h1>
+      <p>描述你的项目，勾选测试，把提示词交给 AI。</p>
+      <div class="stats">
+        <div><b>140</b>组推荐规则</div>
+        <div><b>200</b>项测试方法与检查</div>
+        <div><b>12</b>份场景指南</div>
+      </div>
+      <img class="art" src="../docs/stack.svg" alt="" />
+    </section>
+    <section id="routes">
+      <div class="title">
+        <span>01</span>
+        <h2>从一句项目描述，找出需要验证的风险</h2>
+        <small>本地分析 · 无需密钥</small>
+      </div>
+      <div class="speech">
+        <div class="entry"><i data-icon="message-square-code"></i>项目描述</div>
+        <p>我给商城接入了微信支付，还加了优惠券和限量抢购。</p>
+        <div class="chips"><span>支付收款</span><span>优惠与定价</span><span>库存与抢购</span></div>
+      </div>
+      <svg class="wires" width="165" height="310" fill="none" viewBox="0 0 165 310" stroke-width="2.4">
+        <path d="M4 153h53q23 0 23-23V32q0-23 23-23h56" stroke="#24b99a" />
+        <path d="M4 153h155" stroke="#6596ed" />
+        <path d="M4 153h53q23 0 23 23v98q0 23 23 23h56" stroke="#9e7deb" />
+        <circle cx="7" cy="153" r="6.8" fill="#188c89" stroke="white" />
+        <circle cx="157" cy="9" r="5.8" fill="#24b99a" />
+        <circle cx="157" cy="153" r="5.8" fill="#6596ed" />
+        <circle cx="157" cy="297" r="5.8" fill="#9e7deb" />
+      </svg>
+      <div class="routes">
+        <div class="branch">
+          <i class="teal" data-icon="repeat-2"></i>
+          <div>
+            <h3>幂等性测试</h3>
+            <p>连点两次付款，是否只产生一笔交易？</p>
+          </div>
+        </div>
+        <div class="branch">
+          <i class="blue" data-icon="between-vertical-start"></i>
+          <div>
+            <h3>边界值测试</h3>
+            <p>金额刚好达到门槛，优惠券能用吗？</p>
+          </div>
+        </div>
+        <div class="branch">
+          <i class="violet" data-icon="git-fork"></i>
+          <div>
+            <h3>并发测试</h3>
+            <p>两人同时买最后一件，会不会超卖？</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="workshop">
+      <div class="title">
+        <span>02</span>
+        <h2>自由勾选，一键复制给 AI</h2>
+        <small>提示词示意 · 节选</small>
+      </div>
+      <div class="choose">
+        <h3>推荐测试清单<span>3 / 4</span></h3>
+        <div class="row"><i data-icon="check"></i>幂等性测试<small>支付收款</small></div>
+        <div class="row"><i data-icon="check"></i>边界值测试<small>优惠与定价</small></div>
+        <div class="row"><i data-icon="check"></i>并发测试<small>库存与抢购</small></div>
+        <div class="row dim"><i class="unchecked"></i>负载测试<small>高并发</small></div>
+        <div class="action"><i data-icon="copy"></i>生成并复制 AI 提示词</div>
+      </div>
+      <i class="flow-arrow" data-icon="arrow-right"></i>
+      <div class="output">
+        <div class="meta">
+          <i data-icon="sparkles"></i><span>AI 测试提示词</span><b></b><b></b><b></b>
+        </div>
+        <div class="lines">
+          <div>
+            <strong><em>01</em>幂等性测试</strong>模拟支付超时后重试，核对订单和流水都只生效一次。
+          </div>
+          <div>
+            <strong><em>02</em>边界值测试</strong>在门槛差一分、刚好达到和多一分时结算，核对优惠结果。
+          </div>
+          <div>
+            <strong><em>03</em>并发测试</strong>模拟两人同时购买最后一件，核对库存不为负且只有一单成功。
+          </div>
+          <p>使用沙盒和模拟数据。逐项列出结果、失败证据和未执行原因。</p>
+        </div>
+      </div>
+    </section>
+    <script type="module">
+      import icons from '../docs/icons.js'
+      for (const el of document.querySelectorAll('[data-icon]')) {
+        const size =
+          el.closest('.branch') || el.classList.contains('flow-arrow')
+            ? 32
+            : el.closest('.row')
+              ? 18
+              : 24
+        el.innerHTML =
+          '<svg aria-hidden="true" width="' +
+          size +
+          '" height="' +
+          size +
+          '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">' +
+          icons[el.dataset.icon] +
+          '</svg>'
+      }
+    </script>
+  </body>
+</html>
